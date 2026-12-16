@@ -1,0 +1,132 @@
+{
+  "benchmark": "model",
+  "data_source": "synthetic",
+  "label": "SYNTHETIC DATA: not a claim about real fraud",
+  "data": {
+    "data_source": "synthetic",
+    "generator": "skewless.synth",
+    "config": {
+      "seed": 7,
+      "days": 90,
+      "n_cards": 40000,
+      "card_rate_median_per_day": 0.09,
+      "card_rate_sigma": 1.0,
+      "session_prob": 0.08,
+      "fraud_rate": 0.03,
+      "fraud_device_pool": 300,
+      "p_out_of_order": 0.07,
+      "p_too_late": 0.01
+    },
+    "transactions": 630202,
+    "fraud_transactions": 18907,
+    "fraud_rate": 0.03000149158523775,
+    "out_of_order_fraction_configured": 0.07,
+    "too_late_fraction_configured": 0.01,
+    "cards_with_transactions": 38770,
+    "cards_with_2plus_transactions": 36790,
+    "max_transactions_per_card": 520,
+    "top_email_domain_share": 0.3839181722685742,
+    "span_days": 90
+  },
+  "command": "/Users/aarvinpazhoor/Projects/skewless/.venv/bin/skewless bench-model --data-source synthetic --data-summary data/synth/summary.json --log build/synth/log.jsonl --labels data/synth/labels.parquet --model-out build/synth/model.json --engine-bin engine/bin/skewless-engine --out results/model_synthetic.json",
+  "commit": "d924898df4d043c2b58aacf8d5a273cd574c2826",
+  "code_dirty": false,
+  "date_utc": "2026-12-16T20:31:37+00:00",
+  "machine": {
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "cpu": "Apple M1 Ultra",
+    "logical_cpus": 20,
+    "memory_bytes": 68719476736,
+    "load_average_1_5_15": [
+      12.3369140625,
+      10.47021484375,
+      7.955078125
+    ],
+    "python": "3.12.16",
+    "go": "go version go1.27.5 darwin/arm64",
+    "duckdb": "2.0.1",
+    "lightgbm": "4.7.0",
+    "note": "shared machine: other workloads were running; see load_average"
+  },
+  "result": {
+    "split": {
+      "method": "by event_time: first 70% of the time span train, next 10% validation (early stopping), last 20% test",
+      "rows": {
+        "train": 440980,
+        "valid": 62832,
+        "test": 126390
+      },
+      "fraud_rate": {
+        "train": 0.02982901718898816,
+        "valid": 0.028918385536032595,
+        "test": 0.031141704248753857
+      },
+      "cut_event_time": [
+        5443193,
+        6220790
+      ]
+    },
+    "lightgbm_params": {
+      "objective": "binary",
+      "learning_rate": 0.05,
+      "num_leaves": 63,
+      "min_data_in_leaf": 200,
+      "feature_fraction": 1.0,
+      "metric": "average_precision",
+      "num_threads": 4,
+      "deterministic": true,
+      "force_row_wise": true,
+      "seed": 7,
+      "verbosity": -1
+    },
+    "metric": "average precision (PR-AUC) on the time-ordered test period",
+    "raw_fields_only": {
+      "inputs": [
+        "amount_milli",
+        "hour_of_day",
+        "product_code"
+      ],
+      "best_iteration": 73,
+      "test_pr_auc": 0.5094080267846128,
+      "test_roc_auc": 0.9420643871529789
+    },
+    "raw_plus_windowed": {
+      "inputs": [
+        "amount_milli",
+        "hour_of_day",
+        "product_code",
+        "card_count_10m",
+        "card_count_1h",
+        "card_sum_1h",
+        "card_count_24h",
+        "card_sum_24h",
+        "device_count_1h",
+        "device_count_24h",
+        "email_count_1h"
+      ],
+      "best_iteration": 233,
+      "test_pr_auc": 0.9214430324602841,
+      "test_roc_auc": 0.9927996522603278,
+      "exported_for_engine": "build/synth/model.json",
+      "go_python_parity": {
+        "rows": 20000,
+        "max_abs_raw_score_diff": 0.0,
+        "rows_with_diff_over_1e-9": 0
+      }
+    },
+    "pr_auc_gain_windowed_over_raw": {
+      "point": 0.4120350056756713,
+      "ci95": [
+        0.3866783700119666,
+        0.43679775947431565
+      ],
+      "bootstrap": "1000 resamples of whole event-time hours of the test period"
+    },
+    "target": {
+      "metric": "PR-AUC gain of windowed features over raw fields",
+      "target": ">= 0.05",
+      "met": true
+    },
+    "caveat": "Synthetic data: the generator was written with velocity-driven fraud, so this gain measures the generator, not real fraud. Only the IEEE-CIS run can test the target."
+  }
+}

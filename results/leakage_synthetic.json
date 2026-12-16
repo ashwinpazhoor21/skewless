@@ -1,0 +1,233 @@
+{
+  "benchmark": "leakage",
+  "data_source": "synthetic",
+  "label": "SYNTHETIC DATA: not a claim about real fraud",
+  "data": {
+    "data_source": "synthetic",
+    "generator": "skewless.synth",
+    "config": {
+      "seed": 7,
+      "days": 90,
+      "n_cards": 40000,
+      "card_rate_median_per_day": 0.09,
+      "card_rate_sigma": 1.0,
+      "session_prob": 0.08,
+      "fraud_rate": 0.03,
+      "fraud_device_pool": 300,
+      "p_out_of_order": 0.07,
+      "p_too_late": 0.01
+    },
+    "transactions": 630202,
+    "fraud_transactions": 18907,
+    "fraud_rate": 0.03000149158523775,
+    "out_of_order_fraction_configured": 0.07,
+    "too_late_fraction_configured": 0.01,
+    "cards_with_transactions": 38770,
+    "cards_with_2plus_transactions": 36790,
+    "max_transactions_per_card": 520,
+    "top_email_domain_share": 0.3839181722685742,
+    "span_days": 90
+  },
+  "command": "/Users/aarvinpazhoor/Projects/skewless/.venv/bin/skewless bench-leakage --data-source synthetic --data-summary data/synth/summary.json --log build/synth/log.jsonl --labels data/synth/labels.parquet --out results/leakage_synthetic.json",
+  "commit": "d924898df4d043c2b58aacf8d5a273cd574c2826",
+  "code_dirty": false,
+  "date_utc": "2026-12-16T20:32:23+00:00",
+  "machine": {
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "cpu": "Apple M1 Ultra",
+    "logical_cpus": 20,
+    "memory_bytes": 68719476736,
+    "load_average_1_5_15": [
+      10.43798828125,
+      10.21923828125,
+      7.9892578125
+    ],
+    "python": "3.12.16",
+    "go": "go version go1.27.5 darwin/arm64",
+    "duckdb": "2.0.1",
+    "lightgbm": "4.7.0",
+    "note": "shared machine: other workloads were running; see load_average"
+  },
+  "result": {
+    "naive_join": "tumbling-window aggregates joined on (entity, event_time // window): each row sees its own amount, later events in its window, and late arrivals; see ml.naive_sql",
+    "point_in_time_join": "the compiled backfill: exactly the values the engine served (zero skew in the skew benchmark)",
+    "bootstrap": "1000 paired resamples of whole event-time hours of the test period",
+    "naive_including_self": {
+      "test_pr_auc": {
+        "naive_model_on_naive_features": 0.9569987481445509,
+        "naive_model_on_served_features": 0.6288561229680897,
+        "pit_model_on_served_features": 0.9214430324602841
+      },
+      "offline_inflation": {
+        "definition": "naive model PR-AUC on naive test features minus the same model on served (point-in-time) features",
+        "point": 0.3281426251764612,
+        "ci95": [
+          0.31268411716220046,
+          0.3443878541519789
+        ]
+      },
+      "gap_vs_honest_estimate": {
+        "definition": "naive model offline PR-AUC minus point-in-time model PR-AUC",
+        "point": 0.03555571568426674,
+        "ci95": [
+          0.029327142909606346,
+          0.04285185341590174
+        ]
+      },
+      "production_loss_from_naive_training": {
+        "definition": "point-in-time model minus naive model, both on served features",
+        "point": 0.29258690949219446,
+        "ci95": [
+          0.2789741794993306,
+          0.3064524277288852
+        ]
+      },
+      "feature_shift_on_test": {
+        "card_count_10m": {
+          "rows_where_naive_differs": 0.9664134820792785,
+          "mean_naive": 1.0873170345755203,
+          "mean_served": 0.09223688836332257,
+          "mean_naive_minus_served_where_both_present": 0.9950062322221868
+        },
+        "card_count_1h": {
+          "rows_where_naive_differs": 0.9748397816282933,
+          "mean_naive": 1.448991217659625,
+          "mean_served": 0.313297005337339,
+          "mean_naive_minus_served_where_both_present": 1.1354469621911853
+        },
+        "card_sum_1h": {
+          "rows_where_naive_differs": 1.0,
+          "mean_naive": 92548.90501621964,
+          "mean_served": 21206.099675604844,
+          "mean_naive_minus_served_where_both_present": 71335.42943206878
+        },
+        "card_count_24h": {
+          "rows_where_naive_differs": 0.930390062504945,
+          "mean_naive": 2.0297491890181187,
+          "mean_served": 0.7249193007127105,
+          "mean_naive_minus_served_where_both_present": 1.3043961136501645
+        },
+        "card_sum_24h": {
+          "rows_where_naive_differs": 1.0,
+          "mean_naive": 128598.1480575995,
+          "mean_served": 43221.538647767586,
+          "mean_naive_minus_served_where_both_present": 85356.19315893765
+        },
+        "device_count_1h": {
+          "rows_where_naive_differs": 0.9725452963050875,
+          "mean_naive": 1.4106179286335945,
+          "mean_served": 0.2904135638722874,
+          "mean_naive_minus_served_where_both_present": 1.119882386781297
+        },
+        "device_count_24h": {
+          "rows_where_naive_differs": 0.9150011868027533,
+          "mean_naive": 2.1577656460162986,
+          "mean_served": 0.8763303397360095,
+          "mean_naive_minus_served_where_both_present": 1.281384831730001
+        },
+        "email_count_1h": {
+          "rows_where_naive_differs": 0.9460716828863043,
+          "mean_naive": 81.24541498536277,
+          "mean_served": 78.17593243631947,
+          "mean_naive_minus_served_where_both_present": 3.0949774681197866
+        }
+      },
+      "best_iterations": {
+        "naive": 205,
+        "pit": 233
+      },
+      "test_rows": 126390
+    },
+    "naive_excluding_self": {
+      "test_pr_auc": {
+        "naive_model_on_naive_features": 0.9603178013226513,
+        "naive_model_on_served_features": 0.7856172294089172,
+        "pit_model_on_served_features": 0.9214430324602841
+      },
+      "offline_inflation": {
+        "definition": "naive model PR-AUC on naive test features minus the same model on served (point-in-time) features",
+        "point": 0.17470057191373412,
+        "ci95": [
+          0.16489243019290212,
+          0.18535089210145647
+        ]
+      },
+      "gap_vs_honest_estimate": {
+        "definition": "naive model offline PR-AUC minus point-in-time model PR-AUC",
+        "point": 0.03887476886236718,
+        "ci95": [
+          0.032472522159049895,
+          0.04622289741372383
+        ]
+      },
+      "production_loss_from_naive_training": {
+        "definition": "point-in-time model minus naive model, both on served features",
+        "point": 0.13582580305136693,
+        "ci95": [
+          0.12768059137791132,
+          0.14389217869156612
+        ]
+      },
+      "feature_shift_on_test": {
+        "card_count_10m": {
+          "rows_where_naive_differs": 0.07728459530026109,
+          "mean_naive": 0.08731703457552022,
+          "mean_served": 0.09223688836332257,
+          "mean_naive_minus_served_where_both_present": -0.004993767777813289
+        },
+        "card_count_1h": {
+          "rows_where_naive_differs": 0.17574175172086398,
+          "mean_naive": 0.44899121765962496,
+          "mean_served": 0.313297005337339,
+          "mean_naive_minus_served_where_both_present": 0.1354469621911854
+        },
+        "card_sum_1h": {
+          "rows_where_naive_differs": 0.18579001503283488,
+          "mean_naive": 35245.05899200886,
+          "mean_served": 21206.099675604844,
+          "mean_naive_minus_served_where_both_present": 14038.67715491067
+        },
+        "card_count_24h": {
+          "rows_where_naive_differs": 0.34866682490703377,
+          "mean_naive": 1.0297491890181185,
+          "mean_served": 0.7249193007127105,
+          "mean_naive_minus_served_where_both_present": 0.3043961136501646
+        },
+        "card_sum_24h": {
+          "rows_where_naive_differs": 0.37449956483899044,
+          "mean_naive": 71294.30203338871,
+          "mean_served": 43221.538647767586,
+          "mean_naive_minus_served_where_both_present": 28059.440881779537
+        },
+        "device_count_1h": {
+          "rows_where_naive_differs": 0.1677427011630667,
+          "mean_naive": 0.4106179286335944,
+          "mean_served": 0.2904135638722874,
+          "mean_naive_minus_served_where_both_present": 0.11988238678129694
+        },
+        "device_count_24h": {
+          "rows_where_naive_differs": 0.38021204209193765,
+          "mean_naive": 1.1577656460162988,
+          "mean_served": 0.8763303397360095,
+          "mean_naive_minus_served_where_both_present": 0.28138483173000095
+        },
+        "email_count_1h": {
+          "rows_where_naive_differs": 0.9263549331434449,
+          "mean_naive": 80.24541498536277,
+          "mean_served": 78.17593243631947,
+          "mean_naive_minus_served_where_both_present": 2.0949774681197866
+        }
+      },
+      "best_iterations": {
+        "naive": 316,
+        "pit": 233
+      },
+      "test_rows": 126390
+    },
+    "target": {
+      "metric": "offline inflation of naive vs point-in-time join",
+      "target": "a measured gap with 95% CI",
+      "met": true
+    }
+  }
+}

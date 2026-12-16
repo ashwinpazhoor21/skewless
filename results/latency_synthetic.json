@@ -1,0 +1,121 @@
+{
+  "benchmark": "latency",
+  "data_source": "synthetic",
+  "label": "SYNTHETIC DATA: not a claim about real fraud",
+  "data": {
+    "data_source": "synthetic",
+    "generator": "skewless.synth",
+    "config": {
+      "seed": 7,
+      "days": 90,
+      "n_cards": 40000,
+      "card_rate_median_per_day": 0.09,
+      "card_rate_sigma": 1.0,
+      "session_prob": 0.08,
+      "fraud_rate": 0.03,
+      "fraud_device_pool": 300,
+      "p_out_of_order": 0.07,
+      "p_too_late": 0.01
+    },
+    "transactions": 630202,
+    "fraud_transactions": 18907,
+    "fraud_rate": 0.03000149158523775,
+    "out_of_order_fraction_configured": 0.07,
+    "too_late_fraction_configured": 0.01,
+    "cards_with_transactions": 38770,
+    "cards_with_2plus_transactions": 36790,
+    "max_transactions_per_card": 520,
+    "top_email_domain_share": 0.3839181722685742,
+    "span_days": 90
+  },
+  "command": "/Users/aarvinpazhoor/Projects/skewless/.venv/bin/skewless bench-latency --data-source synthetic --data-summary data/synth/summary.json --loadgen build/synth/loadgen.json --log build/synth/http_log.jsonl --served build/synth/http_served.jsonl --warm-n 450000 --model build/synth/model.json --out results/latency_synthetic.json",
+  "commit": "d924898df4d043c2b58aacf8d5a273cd574c2826",
+  "code_dirty": false,
+  "date_utc": "2026-12-16T20:33:07+00:00",
+  "machine": {
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "cpu": "Apple M1 Ultra",
+    "logical_cpus": 20,
+    "memory_bytes": 68719476736,
+    "load_average_1_5_15": [
+      12.56787109375,
+      10.8466796875,
+      8.33642578125
+    ],
+    "python": "3.12.16",
+    "go": "go version go1.27.5 darwin/arm64",
+    "duckdb": "2.0.1",
+    "lightgbm": "4.7.0",
+    "note": "shared machine: other workloads were running; see load_average"
+  },
+  "result": {
+    "what_is_timed": {
+      "feature_read_plus_score": "inside the server: acceptance check, read of every feature from in-memory state, model score (excludes the state update, JSON and HTTP)",
+      "server_handler": "handler entry to response written: body read, JSON decode, lock wait, engine, JSON encode",
+      "client_end_to_end": "from each request's scheduled send time to response read, over loopback HTTP (open loop: includes client queueing)"
+    },
+    "warm_records": 450000,
+    "model": "build/synth/model.json",
+    "loadgen": {
+      "achieved_send_rate_per_s": 5000.027152814121,
+      "client_end_to_end": {
+        "max_ms": 29.429292,
+        "n": 150000,
+        "p50_ms": 0.127042,
+        "p90_ms": 0.166584,
+        "p999_ms": 3.742959,
+        "p99_ms": 0.243042
+      },
+      "errors": 0,
+      "go_version": "go1.27.5",
+      "offered_rate_per_s": 5000,
+      "requests": 150000,
+      "server": {
+        "feature_read_plus_score": {
+          "max_ms": 0.254542,
+          "n": 150000,
+          "p50_ms": 0.016416,
+          "p90_ms": 0.022083,
+          "p999_ms": 0.040459,
+          "p99_ms": 0.029709
+        },
+        "go_heap_inuse_bytes": 54468608,
+        "late_dropped_total": 6096,
+        "records_in_log": 600000,
+        "server_handler": {
+          "max_ms": 28.9315,
+          "n": 150000,
+          "p50_ms": 0.025708,
+          "p90_ms": 0.0325,
+          "p999_ms": 1.628459,
+          "p99_ms": 0.0505
+        },
+        "state": {
+          "buckets": 12762,
+          "entities": 10253,
+          "max_buckets_per_entity": 61
+        }
+      },
+      "wall_seconds": 30.02891175,
+      "workers": 128
+    },
+    "http_path_skew": {
+      "records_in_log": 600000,
+      "records_served": 600000,
+      "mismatches_total": 0,
+      "missing_from_served": 0,
+      "zero_skew": true
+    },
+    "target": {
+      "metric": "p99 feature read + score at 5,000 tps",
+      "target_ms": 10,
+      "offered_rate_per_s": 5000,
+      "errors": 0,
+      "p99_ms_inside_server": 0.029709,
+      "met_inside_server": true,
+      "p99_ms_client_end_to_end": 0.243042,
+      "met_end_to_end": true
+    },
+    "caveat": "load generator and server on the same machine; no Feast/Redis baseline run yet"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "benchmark": "skew",
+  "data_source": "synthetic",
+  "label": "SYNTHETIC DATA: not a claim about real fraud",
+  "data": {
+    "data_source": "synthetic",
+    "generator": "skewless.synth",
+    "config": {
+      "seed": 7,
+      "days": 90,
+      "n_cards": 40000,
+      "card_rate_median_per_day": 0.09,
+      "card_rate_sigma": 1.0,
+      "session_prob": 0.08,
+      "fraud_rate": 0.03,
+      "fraud_device_pool": 300,
+      "p_out_of_order": 0.07,
+      "p_too_late": 0.01
+    },
+    "transactions": 630202,
+    "fraud_transactions": 18907,
+    "fraud_rate": 0.03000149158523775,
+    "out_of_order_fraction_configured": 0.07,
+    "too_late_fraction_configured": 0.01,
+    "cards_with_transactions": 38770,
+    "cards_with_2plus_transactions": 36790,
+    "max_transactions_per_card": 520,
+    "top_email_domain_share": 0.3839181722685742,
+    "span_days": 90
+  },
+  "command": "/Users/aarvinpazhoor/Projects/skewless/.venv/bin/skewless bench-skew --data-source synthetic --data-summary data/synth/summary.json --log build/synth/log.jsonl --served build/synth/served.jsonl --replay-run build/synth/replay_resume.json --out results/skew_synthetic.json",
+  "commit": "d924898df4d043c2b58aacf8d5a273cd574c2826",
+  "code_dirty": false,
+  "date_utc": "2026-12-16T20:31:16+00:00",
+  "machine": {
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "cpu": "Apple M1 Ultra",
+    "logical_cpus": 20,
+    "memory_bytes": 68719476736,
+    "load_average_1_5_15": [
+      9.7724609375,
+      9.88330078125,
+      7.69384765625
+    ],
+    "python": "3.12.16",
+    "go": "go version go1.27.5 darwin/arm64",
+    "duckdb": "2.0.1",
+    "lightgbm": "4.7.0",
+    "note": "shared machine: other workloads were running; see load_average"
+  },
+  "result": {
+    "records_in_log": 630202,
+    "served_lines": 646537,
+    "records_served": 630202,
+    "identical_repeats": 16335,
+    "conflicting_repeats": 0,
+    "missing_from_served": 0,
+    "served_not_in_log": 0,
+    "txn_id_mismatches": 0,
+    "accepted_flag_mismatches": 0,
+    "too_late_records": 6308,
+    "feature_values_compared": 5041616,
+    "feature_values_non_null": 4991152,
+    "mismatches_by_feature": {
+      "card_count_10m": 0,
+      "card_count_1h": 0,
+      "card_sum_1h": 0,
+      "card_count_24h": 0,
+      "card_sum_24h": 0,
+      "device_count_1h": 0,
+      "device_count_24h": 0,
+      "email_count_1h": 0
+    },
+    "mismatches_total": 0,
+    "examples": [],
+    "zero_skew": true,
+    "check_seconds": 3.128,
+    "path": "kafka replay",
+    "replay_runs": [
+      {
+        "go_heap_inuse_bytes": 32915456,
+        "last_offset": 630201,
+        "late_dropped_total": 6308,
+        "processed_this_run": 330202,
+        "records_per_second": 210238.36717347882,
+        "restored_from_checkpoint": true,
+        "seconds": 1.570607708,
+        "start_offset": 300000,
+        "state": {
+          "entities": 9879,
+          "buckets": 12184,
+          "max_buckets_per_entity": 32
+        }
+      }
+    ],
+    "target": {
+      "metric": "online/offline feature mismatches over a full replay",
+      "target": 0,
+      "met": true
+    }
+  }
+}
