@@ -89,3 +89,10 @@ def small_spec():
 @pytest.fixture
 def repo_spec():
     return load(ROOT / "features.toml")
+
+
+@pytest.fixture(scope="session")
+def engine_bin(tmp_path_factory):
+    from tests.engine_bin import build_engine
+
+    return build_engine(tmp_path_factory.mktemp("bin"))
