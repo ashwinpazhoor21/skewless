@@ -1,0 +1,87 @@
+# Feature declarations: the single source of truth.
+#
+# `skewless compile` turns this file into two plans:
+#   build/plan.json     read by the Go stream engine (live path)
+#   build/backfill.sql  run by DuckDB over the same log (training path)
+# Neither path reads this file directly, so they cannot drift apart by
+# one of them being edited by hand.
+#
+# Semantics (both paths implement exactly this; see README "Semantics"):
+#   bucket(t)  = floor(t / bucket_s), n = window_s / bucket_s
+#   watermark  = (max event_time of all earlier log records) - allowed_lateness_s
+#   an event is ACCEPTED if no earlier record exists or event_time >= watermark;
+#   a too-late event is still scored, but all its windowed features are NULL
+#   and it never enters state.
+#   value(e)   = agg over accepted records p with the same entity value,
+#                p earlier in the log than e, and bucket(p) in [bucket(e)-n+1, bucket(e)].
+#   A NULL entity value gives a NULL feature.
+
+[source]
+order_column = "offset"          # position in the log (Kafka offset)
+time_column = "event_time"       # integer seconds, >= 0
+value_column = "amount_milli"    # integer thousandths of a currency unit: sums stay exact
+allowed_lateness_s = 300
+
+# Raw request fields the model also uses (no history needed).
+[model]
+raw_inputs = ["amount_milli", "hour_of_day", "product_code"]
+
+# Card velocity: the core card-testing / account-takeover signal.
+[[feature]]
+name = "card_count_10m"
+entity = "card_id"
+agg = "count"
+window_s = 600
+bucket_s = 60
+
+[[feature]]
+name = "card_count_1h"
+entity = "card_id"
+agg = "count"
+window_s = 3600
+bucket_s = 60
+
+[[feature]]
+name = "card_sum_1h"
+entity = "card_id"
+agg = "sum"
+window_s = 3600
+bucket_s = 60
+
+[[feature]]
+name = "card_count_24h"
+entity = "card_id"
+agg = "count"
+window_s = 86400
+bucket_s = 3600
+
+[[feature]]
+name = "card_sum_24h"
+entity = "card_id"
+agg = "sum"
+window_s = 86400
+bucket_s = 3600
+
+# Device shared across cards: fraud rings reuse devices.
+[[feature]]
+name = "device_count_1h"
+entity = "device_id"
+agg = "count"
+window_s = 3600
+bucket_s = 60
+
+[[feature]]
+name = "device_count_24h"
+entity = "device_id"
+agg = "count"
+window_s = 86400
+bucket_s = 3600
+
+# Email domain: a hot key (one domain carries a large share of traffic),
+# kept here on purpose to exercise the memory bound per entity.
+[[feature]]
+name = "email_count_1h"
+entity = "email_domain"
+agg = "count"
+window_s = 3600
+bucket_s = 60

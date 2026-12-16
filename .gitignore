@@ -1,0 +1,10 @@
+# IEEE-CIS is under Kaggle competition rules: never commit it.
+data/ieee-cis/
+data/synth/
+build/
+.kafka/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+engine/bin/
