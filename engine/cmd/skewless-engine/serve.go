@@ -9,6 +9,7 @@ import (
 	"math"
 	"net/http"
 	"os"
+	"runtime"
 	"sort"
 	"sync"
 	"time"
@@ -196,8 +197,11 @@ func percentiles(ns []int64) map[string]float64 {
 }
 
 func (s *server) stats(w http.ResponseWriter, r *http.Request) {
+	var ms runtime.MemStats
+	runtime.ReadMemStats(&ms)
 	s.mu.Lock()
 	out := map[string]any{
+		"go_heap_inuse_bytes":     ms.HeapInuse,
 		"feature_read_plus_score": percentiles(s.readScore),
 		"server_handler":          percentiles(s.handler),
 		"records_in_log":          s.next,

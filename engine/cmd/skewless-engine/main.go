@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -212,6 +213,7 @@ func cmdReplay(args []string) error {
 
 	var res engine.Result
 	var n int64
+	lastCheckpoint := eng.LastOffset()
 	t0 := time.Now()
 	handle := func(off int64, v []byte) error {
 		var ev engine.Event
@@ -229,7 +231,7 @@ func cmdReplay(args []string) error {
 			// state since the last checkpoint is lost.
 			w.Flush()
 			sf.Sync()
-			fmt.Fprintf(os.Stderr, "simulated crash after %d records (last checkpoint before offset %d)\n", n, off)
+			fmt.Fprintf(os.Stderr, "simulated crash at offset %d after %d records; last checkpoint covers offsets up to %d\n", off, n, lastCheckpoint)
 			os.Exit(3)
 		}
 		if n%*ckEvery == 0 {
@@ -244,6 +246,7 @@ func cmdReplay(args []string) error {
 			if _, err := st.Checkpoint(eng); err != nil {
 				return err
 			}
+			lastCheckpoint = eng.LastOffset()
 		}
 		return nil
 	}
@@ -298,7 +301,11 @@ func cmdReplay(args []string) error {
 		return err
 	}
 	secs := time.Since(t0).Seconds()
+	runtime.GC() // so heap in use reflects live state, not garbage
+	var ms runtime.MemStats
+	runtime.ReadMemStats(&ms)
 	return printJSON(map[string]any{
+		"go_heap_inuse_bytes":      ms.HeapInuse,
 		"restored_from_checkpoint": restored,
 		"start_offset":             start,
 		"processed_this_run":       n,

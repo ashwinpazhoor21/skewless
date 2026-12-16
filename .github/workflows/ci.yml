@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      # Single-node Kafka (KRaft) for the end-to-end Kafka test. The test
+      # skips itself if the broker is unreachable.
+      kafka:
+        image: apache/kafka:3.9.0
+        ports:
+          - 9092:9092
+    env:
+      SKEWLESS_KAFKA: 127.0.0.1:9092
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: engine/go.mod
+          cache-dependency-path: engine/go.sum
+
+      - name: Go vet and unit tests
+        working-directory: engine
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+          go test ./...
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Python unit and integration tests
+        run: |
+          uv sync --locked
+          uv run pytest -q -rs
