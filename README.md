@@ -1,5 +1,7 @@
 # Skewless
 
+[![CI](https://github.com/ashwinpazhoor21/skewless/actions/workflows/ci.yml/badge.svg)](https://github.com/ashwinpazhoor21/skewless/actions/workflows/ci.yml) [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A point-in-time feature engine for real-time fraud scoring. Features are declared once and compiled into two plans: a streaming plan the live scorer runs, and a backfill plan that builds training rows. A skew checker then compares the two value by value.
 
 All results below come from **synthetic data**. The real-data (IEEE-CIS) run is waiting on a download that only the user can do; see [Real data](#real-data-ieee-cis).
